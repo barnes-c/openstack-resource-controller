@@ -21,7 +21,6 @@ import (
 	"errors"
 	"iter"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -206,17 +205,6 @@ func TestResourceAvailableStatus(t *testing.T) {
 				t.Errorf("expected requeue %v, got %v", tt.wantRequeue, requeue)
 			}
 		})
-	}
-}
-
-func TestCreateResourceNameTooLong(t *testing.T) {
-	obj := &orcv1alpha1.Lease{}
-	obj.Name = strings.Repeat("a", leaseNameMaxLength+1)
-	obj.Spec.Resource = &orcv1alpha1.LeaseResourceSpec{}
-
-	_, reconcileStatus := leaseActuator{}.CreateResource(context.TODO(), obj)
-	if !isTerminal(reconcileStatus.GetError()) {
-		t.Errorf("expected a terminal error, got: %v", reconcileStatus.GetError())
 	}
 }
 

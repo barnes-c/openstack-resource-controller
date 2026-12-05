@@ -18,7 +18,6 @@ package lease
 
 import (
 	"context"
-	"fmt"
 	"iter"
 	"slices"
 	"time"
@@ -56,9 +55,6 @@ const leaseMaxPollingPeriod = 10 * time.Minute
 
 // The frequency to poll when waiting for the resource to be deleted
 const leaseDeletingPollingPeriod = 15 * time.Second
-
-// Blazar stores lease names in a column of this length
-const leaseNameMaxLength = 80
 
 type leaseActuator struct {
 	osClient  osclients.LeaseClient
@@ -127,15 +123,6 @@ func (actuator leaseActuator) ListOSResourcesForImport(ctx context.Context, obj 
 func (actuator leaseActuator) CreateResource(ctx context.Context, obj orcObjectPT) (*osResourceT, progress.ReconcileStatus) {
 	resource := obj.Spec.Resource
 
-	// spec.resource.name is validated by the API, but the object name it
-	// falls back to may be longer than Blazar allows.
-	name := getResourceName(obj)
-	if len(name) > leaseNameMaxLength {
-		return nil, progress.WrapError(
-			orcerrors.Terminal(orcv1alpha1.ConditionReasonInvalidConfiguration,
-				fmt.Sprintf("lease name %q is longer than %d characters: set spec.resource.name", name, leaseNameMaxLength)))
-	}
-
 	// Resolve the flavors of all flavor reservations before creating anything
 	var reconcileStatus progress.ReconcileStatus
 	flavorIDs := make(map[orcv1alpha1.KubernetesNameRef]string)
@@ -162,7 +149,7 @@ func (actuator leaseActuator) CreateResource(ctx context.Context, obj orcObjectP
 	}
 
 	createOpts := leases.CreateOpts{
-		Name:         name,
+		Name:         getResourceName(obj),
 		EndDate:      resource.EndDate.Time,
 		Reservations: reservations,
 	}
