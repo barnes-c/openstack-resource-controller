@@ -242,7 +242,8 @@ var resources []templateFields = []templateFields{
 		Name: "RecordSet",
 	},
 	{
-		Name: "Lease",
+		Name:                  "Lease",
+		ResourceNameMaxLength: 80,
 	},
 	{
 		Name:       "RegisteredLimit",
